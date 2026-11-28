@@ -1,32 +1,37 @@
-# React + TypeScript + Vite
+# ErgoVision AI
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Aplicación web de análisis postural en tiempo real mediante webcam e inteligencia artificial ejecutada 100% en el navegador.
 
-Currently, two official plugins are available:
+## Características principales
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Procesamiento local y privado**: Utiliza MediaPipe Tasks Vision (`PoseLandmarker`) directamente en el navegador. No envía video a servidores ni almacena imágenes.
+- **Módulo de cámara real**: Selección de cámara disponible, control de permisos, pausa/reanudación y liberación limpia de recursos.
+- **Análisis postural calibrable**: Captura una postura base cómoda y evalúa inclinación lateral de cabeza, simetría de hombros, aproximación de adelantamiento 2D y estabilidad general con suavizado temporal.
+- **Motor de recomendaciones ergonómicas**: Sugerencias dinámicas no médicas con control de frecuencia para evitar alertas repetitivas.
+- **Dashboard y estadísticas**: Gráficos en tiempo real con Recharts, resumen al finalizar sesión e historial persistido únicamente con métricas resumidas en `LocalStorage`.
+- **Modo oscuro por defecto** con soporte para modo claro y configuración de sensibilidad, sonidos y recordatorios.
 
-## React Compiler
+## Stack tecnológico
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React 19 + TypeScript + Vite
+- Tailwind CSS + componentes estilo shadcn/ui + Lucide React
+- MediaPipe Tasks Vision (`@mediapipe/tasks-vision`)
+- Recharts
+- Vitest + Testing Library
 
-## Expanding the Oxlint configuration
+## Ejecución local
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Comprobación y pruebas
+
+```bash
+npm run build
+npm run lint
+npm run test
+```
+
+> **Nota sobre limitaciones 2D**: Una cámara web estándar proporciona coordenadas 2D (y profundidad relativa aproximada), por lo que las métricas representan estimaciones ergonómicas orientativas y no constituyen diagnósticos médicos.

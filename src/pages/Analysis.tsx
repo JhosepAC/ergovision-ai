@@ -1,14 +1,5 @@
 import type { RefObject } from 'react'
-import {
-  Activity,
-  Camera,
-  Compass,
-  Pause,
-  Play,
-  SlidersHorizontal,
-  Square,
-  Sparkles,
-} from 'lucide-react'
+import { Pause, Play, SlidersHorizontal, Square } from 'lucide-react'
 import { WebcamFeed } from '@/components/camera/WebcamFeed'
 import { PostureEvolutionChart } from '@/components/charts/PostureEvolutionChart'
 import { Badge } from '@/components/ui/Badge'
@@ -79,19 +70,31 @@ export function Analysis({
   const latestRecommendation = recommendations[0]
 
   return (
-    <div className="space-y-5">
-      {/* Top toolbar: camera selector + calibration */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 text-xs font-medium text-[var(--text-secondary)]">
-            <Camera className="h-4 w-4 text-[#22D3EE]" />
-            <span>Cámara:</span>
-          </div>
+    <div className="space-y-6">
+      {/* Title row + camera/calibration controls */}
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <h1 className="text-[26px] font-semibold tracking-[-0.02em] text-[var(--text)] leading-tight">
+            Análisis en vivo
+          </h1>
+          <p className="mt-1 text-[14px] text-[var(--muted)]">
+            {isCalibrated
+              ? 'Calibración activa · Comparando contra tu postura de referencia.'
+              : 'Adopta una posición cómoda y pulsa calibrar para fijar tu referencia.'}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          {calibrationNotice && (
+            <span className="text-xs text-[var(--accent)]">
+              {calibrationNotice}
+            </span>
+          )}
           <select
             value={selectedDeviceId}
             onChange={(e) => onSelectDevice(e.target.value)}
             aria-label="Seleccionar cámara"
-            className="h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-2.5 text-xs text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-indigo-500/60"
+            className="h-[34px] rounded-[6px] border border-[var(--control)] bg-[var(--surface)] px-3 text-xs text-[var(--text)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
           >
             {devices.length === 0 ? (
               <option value="">Cámara predeterminada</option>
@@ -103,19 +106,9 @@ export function Analysis({
               ))
             )}
           </select>
-          <Badge variant={isCalibrated ? 'success' : 'muted'}>
-            <Compass className="h-3 w-3" />
-            {isCalibrated ? 'Calibración activa' : 'Sin calibrar'}
-          </Badge>
-        </div>
 
-        <div className="flex items-center gap-2">
-          {calibrationNotice && (
-            <span className="text-xs text-[#22D3EE]">{calibrationNotice}</span>
-          )}
           <Button
             variant="secondary"
-            size="sm"
             onClick={onCalibrate}
             disabled={cameraStatus !== 'active' || !isModelReady}
           >
@@ -126,14 +119,14 @@ export function Analysis({
       </div>
 
       {modelError && (
-        <div className="rounded-lg border border-[#EF4444]/30 bg-[#EF4444]/10 px-4 py-3 text-xs text-[#EF4444]">
+        <div className="rounded-[6px] border border-[var(--negative)]/40 bg-[var(--pill-negative-bg)] px-4 py-2.5 text-xs text-[var(--pill-negative-ink)]">
           {modelError}
         </div>
       )}
 
-      {/* Main layout: Video panel + Telemetry side panel */}
-      <div className="grid gap-5 lg:grid-cols-3">
-        <div className="space-y-4 lg:col-span-2">
+      {/* 1fr + 384px rail */}
+      <div className="grid gap-6 xl:grid-cols-[1fr_384px] xl:items-start">
+        <div className="space-y-4 min-w-0">
           <WebcamFeed
             videoRef={videoRef}
             canvasRef={canvasRef}
@@ -143,80 +136,91 @@ export function Analysis({
             detectionReady={isModelReady}
           />
 
-          {/* Bottom session control bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3">
-            <div className="flex items-center gap-4">
-              <div>
-                <p className="text-[11px] text-[var(--text-secondary)]">
-                  Tiempo de sesión
-                </p>
-                <p className="text-lg font-semibold tabular-nums text-[var(--text-primary)]">
-                  {formatDuration(monitoringSeconds)}
-                </p>
+          {/* Session control bar */}
+          <Card className="p-0 overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-3.5">
+              <div className="flex items-center gap-6">
+                <div>
+                  <p className="text-[11px] text-[var(--muted)]">
+                    Tiempo de sesión
+                  </p>
+                  <p className="font-mono-num text-[20px] font-medium text-[var(--text)]">
+                    {formatDuration(monitoringSeconds)}
+                  </p>
+                </div>
+                <div className="h-8 w-px bg-[var(--border)]" />
+                <div>
+                  <p className="text-[11px] text-[var(--muted)]">
+                    Estado postural
+                  </p>
+                  <div className="mt-1">
+                    <Badge variant={postureMeta.badgeVariant}>
+                      {postureMeta.label}
+                    </Badge>
+                  </div>
+                </div>
               </div>
-              <div className="h-8 w-px bg-[var(--border-subtle)]" />
-              <div>
-                <p className="text-[11px] text-[var(--text-secondary)]">
-                  Estado postural
-                </p>
-                <Badge variant={postureMeta.badgeVariant} className="mt-0.5">
-                  {postureMeta.label}
-                </Badge>
-              </div>
-            </div>
 
-            <div className="flex items-center gap-2">
-              {!isStreaming ? (
-                <Button onClick={onStartCamera}>
-                  <Play className="h-4 w-4" />
-                  Iniciar sesión
-                </Button>
-              ) : (
-                <>
-                  {cameraStatus === 'active' ? (
-                    <Button variant="secondary" onClick={onPauseCamera}>
-                      <Pause className="h-4 w-4" />
-                      Pausar
-                    </Button>
-                  ) : (
-                    <Button variant="secondary" onClick={onResumeCamera}>
-                      <Play className="h-4 w-4" />
-                      Reanudar
-                    </Button>
-                  )}
-                  <Button variant="danger" onClick={onFinishSession}>
-                    <Square className="h-4 w-4" />
-                    Finalizar
+              <div className="flex items-center gap-2">
+                {!isStreaming ? (
+                  <Button onClick={onStartCamera}>
+                    <Play className="h-3.5 w-3.5" />
+                    Iniciar sesión
                   </Button>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Side panel: Live indicators + current recommendation */}
-        <div className="space-y-4">
-          <Card>
-            <CardHeader className="pb-2">
-              <div className="flex items-center justify-between">
-                <CardTitle>Indicadores en tiempo real</CardTitle>
-                <Activity className="h-4 w-4 text-[#22D3EE]" />
+                ) : (
+                  <>
+                    {cameraStatus === 'active' ? (
+                      <Button variant="secondary" onClick={onPauseCamera}>
+                        <Pause className="h-3.5 w-3.5" />
+                        Pausar
+                      </Button>
+                    ) : (
+                      <Button variant="secondary" onClick={onResumeCamera}>
+                        <Play className="h-3.5 w-3.5" />
+                        Reanudar
+                      </Button>
+                    )}
+                    <Button variant="danger" onClick={onFinishSession}>
+                      <Square className="h-3.5 w-3.5" />
+                      Finalizar
+                    </Button>
+                  </>
+                )}
               </div>
+            </div>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Evolución en vivo</CardTitle>
               <CardDescription>
-                Estimación geométrica 2D sobre landmarks locales
+                Estabilidad postural muestreada cada 5 segundos
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-[var(--text-secondary)]">
+            <CardContent>
+              <PostureEvolutionChart data={timeline} />
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Right telemetry rail */}
+        <div className="space-y-6">
+          <div>
+            <h2 className="mb-2 text-[16px] font-semibold text-[var(--text)]">
+              Telemetría postural
+            </h2>
+            <Card className="p-0 overflow-hidden">
+              <div className="p-5">
+                <div className="flex items-baseline justify-between">
+                  <span className="text-xs text-[var(--muted)]">
                     Estabilidad general
                   </span>
-                  <span className="font-semibold tabular-nums text-[var(--text-primary)]">
-                    {analysis.metrics.stabilityScore}/100
+                  <span className="font-mono-num text-[24px] font-semibold text-[var(--text)]">
+                    {analysis.metrics.stabilityScore}
+                    <span className="text-xs text-[var(--muted)]"> /100</span>
                   </span>
                 </div>
-                <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-surface-elevated)]">
+                <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[var(--raised)]">
                   <div
                     className="h-full rounded-full transition-all duration-300"
                     style={{
@@ -225,85 +229,81 @@ export function Analysis({
                     }}
                   />
                 </div>
+                <div className="mt-1.5 flex justify-between font-mono-num text-[11px] text-[var(--muted)]">
+                  <span>0</span>
+                  <span>100</span>
+                </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)]/50 p-3">
-                  <p className="text-[11px] text-[var(--text-secondary)]">
+              <div className="grid grid-cols-2 divide-x divide-[var(--border)] border-t border-[var(--border)]">
+                <div className="p-4">
+                  <p className="text-xs text-[var(--muted)]">
                     Inclinación cabeza
                   </p>
-                  <p className="mt-1 text-lg font-semibold tabular-nums text-[var(--text-primary)]">
+                  <p className="mt-1 font-mono-num text-[20px] font-medium text-[var(--text)]">
                     {analysis.metrics.headTiltDeg.toFixed(1)}°
                   </p>
                 </div>
-
-                <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)]/50 p-3">
-                  <p className="text-[11px] text-[var(--text-secondary)]">
+                <div className="p-4">
+                  <p className="text-xs text-[var(--muted)]">
                     Simetría hombros
                   </p>
-                  <p className="mt-1 text-lg font-semibold tabular-nums text-[var(--text-primary)]">
+                  <p className="mt-1 font-mono-num text-[20px] font-medium text-[var(--text)]">
                     {analysis.metrics.shoulderSymmetry}%
                   </p>
                 </div>
               </div>
 
-              <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)]/40 px-3 py-2 text-xs text-[var(--text-secondary)]">
-                Motivo actual:{' '}
-                <span className="font-medium text-[var(--text-primary)]">
-                  {analysis.reason}
-                </span>
+              <div className="border-t border-[var(--rule)] px-4 py-3 text-xs text-[var(--muted)]">
+                Lectura: <span className="text-[var(--text)]">{analysis.reason}</span>
               </div>
-            </CardContent>
-          </Card>
+            </Card>
+          </div>
 
-          <Card>
-            <CardHeader className="pb-2">
-              <div className="flex items-center justify-between">
-                <CardTitle>Recomendación actual</CardTitle>
-                <Sparkles className="h-4 w-4 text-[#6366F1]" />
-              </div>
-            </CardHeader>
-            <CardContent>
-              {latestRecommendation ? (
-                <div className="space-y-2">
-                  <Badge
-                    variant={
-                      POSTURE_STATUS_META[latestRecommendation.status]
-                        .badgeVariant
-                    }
-                  >
-                    {latestRecommendation.title}
-                  </Badge>
-                  <p className="text-sm leading-relaxed text-[var(--text-primary)]">
-                    {latestRecommendation.message}
-                  </p>
-                </div>
-              ) : (
-                <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                  Adopta una postura cómoda frente a la cámara y pulsa
-                  &ldquo;Calibrar postura&rdquo; para establecer tu referencia.
+          <div>
+            <h2 className="mb-2 text-[16px] font-semibold text-[var(--text)]">
+              Recomendación actual
+            </h2>
+            <Card>
+              <CardContent className="p-5">
+                {latestRecommendation ? (
+                  <div className="space-y-2">
+                    <Badge
+                      variant={
+                        POSTURE_STATUS_META[latestRecommendation.status]
+                          .badgeVariant
+                      }
+                    >
+                      {latestRecommendation.title}
+                    </Badge>
+                    <p className="text-[13px] leading-relaxed text-[var(--text)]">
+                      {latestRecommendation.message}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 divide-x divide-[var(--border)] -mx-5 -mt-5 mb-4">
+                    <div className="px-5 pt-5 pb-4">
+                      <p className="text-xs text-[var(--muted)]">Inclinación</p>
+                      <p className="mt-1 font-mono-num text-[28px] font-semibold leading-none text-[var(--muted)]">
+                        —
+                      </p>
+                    </div>
+                    <div className="px-5 pt-5 pb-4">
+                      <p className="text-xs text-[var(--muted)]">Simetría</p>
+                      <p className="mt-1 font-mono-num text-[28px] font-semibold leading-none text-[var(--muted)]">
+                        —
+                      </p>
+                    </div>
+                  </div>
+                )}
+                <p className="mt-4 border-t border-[var(--rule)] pt-3 text-[11px] text-[var(--muted)]">
+                  Orientación ergonómica preventiva. No sustituye valoración médica.
                 </p>
-              )}
-              <p className="mt-3 border-t border-[var(--border-subtle)] pt-2.5 text-[11px] text-[var(--text-secondary)]">
-                Orientación ergonómica preventiva. No sustituye valoración médica.
-              </p>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </div>
-
-      {/* Live session evolution chart */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Evolución en vivo de la sesión</CardTitle>
-          <CardDescription>
-            Seguimiento continuo de estabilidad postural cada 5 segundos
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <PostureEvolutionChart data={timeline} />
-        </CardContent>
-      </Card>
     </div>
   )
 }

@@ -3,22 +3,22 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 const badgeVariants = cva(
-  'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium border transition-colors',
+  'inline-flex flex-none items-center gap-1.5 whitespace-nowrap rounded-[4px] px-2 py-0.5 text-[12px] font-medium leading-[16px]',
   {
     variants: {
       variant: {
         default:
-          'bg-[#6366F1]/15 text-[#818CF8] border-[#6366F1]/30',
+          'bg-[var(--pill-neutral-bg)] text-[var(--pill-neutral-ink)]',
         secondary:
-          'bg-[#22D3EE]/15 text-[#22D3EE] border-[#22D3EE]/30',
+          'bg-[var(--pill-neutral-bg)] text-[var(--accent)]',
         success:
-          'bg-[#10B981]/15 text-[#10B981] border-[#10B981]/30',
+          'bg-[var(--pill-positive-bg)] text-[var(--pill-positive-ink)]',
         warning:
-          'bg-[#F59E0B]/15 text-[#F59E0B] border-[#F59E0B]/30',
+          'bg-[var(--pill-warning-bg)] text-[var(--pill-warning-ink)]',
         danger:
-          'bg-[#EF4444]/15 text-[#EF4444] border-[#EF4444]/30',
+          'bg-[var(--pill-negative-bg)] text-[var(--pill-negative-ink)]',
         muted:
-          'bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)]',
+          'bg-[var(--pill-neutral-bg)] text-[var(--muted)]',
       },
     },
     defaultVariants: {

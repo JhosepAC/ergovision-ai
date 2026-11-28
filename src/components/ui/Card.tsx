@@ -7,8 +7,9 @@ export function Card({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
+      style={{ boxShadow: 'var(--card-shadow)' }}
       className={cn(
-        'rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm transition-colors',
+        'rounded-[6px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]',
         className
       )}
       {...props}
@@ -35,7 +36,7 @@ export function CardTitle({
   return (
     <h3
       className={cn(
-        'text-sm font-semibold tracking-tight text-[var(--text-primary)]',
+        'text-[16px] font-semibold tracking-tight text-[var(--text)]',
         className
       )}
       {...props}
@@ -49,7 +50,7 @@ export function CardDescription({
 }: React.HTMLAttributes<HTMLParagraphElement>) {
   return (
     <p
-      className={cn('text-xs text-[var(--text-secondary)]', className)}
+      className={cn('text-xs text-[var(--muted)]', className)}
       {...props}
     />
   )

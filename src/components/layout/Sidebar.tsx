@@ -2,68 +2,77 @@ import {
   Activity,
   History,
   LayoutDashboard,
+  Moon,
   Settings,
   ShieldCheck,
-  X,
+  Sun,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import type { NavSection } from '@/types/posture'
+import type { NavSection, ThemeMode } from '@/types/posture'
 import { Logo } from './Logo'
 
 interface SidebarProps {
   activeSection: NavSection
   onNavigate: (section: NavSection) => void
-  isOpenMobile: boolean
-  onCloseMobile: () => void
   isCameraActive: boolean
+  theme: ThemeMode
+  onToggleTheme: () => void
 }
 
 const NAV_ITEMS: Array<{
   id: NavSection
   label: string
+  shortLabel: string
   icon: typeof LayoutDashboard
 }> = [
-  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { id: 'analysis', label: 'Análisis en vivo', icon: Activity },
-  { id: 'history', label: 'Historial', icon: History },
-  { id: 'settings', label: 'Configuración', icon: Settings },
+  {
+    id: 'dashboard',
+    label: 'Dashboard',
+    shortLabel: 'Inicio',
+    icon: LayoutDashboard,
+  },
+  {
+    id: 'analysis',
+    label: 'Análisis en vivo',
+    shortLabel: 'Monitor',
+    icon: Activity,
+  },
+  { id: 'history', label: 'Historial', shortLabel: 'Historial', icon: History },
+  {
+    id: 'settings',
+    label: 'Configuración',
+    shortLabel: 'Ajustes',
+    icon: Settings,
+  },
 ]
 
 export function Sidebar({
   activeSection,
   onNavigate,
-  isOpenMobile,
-  onCloseMobile,
   isCameraActive,
+  theme,
+  onToggleTheme,
 }: SidebarProps) {
   return (
     <>
-      {isOpenMobile && (
-        <div
-          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs lg:hidden"
-          onClick={onCloseMobile}
-          aria-hidden="true"
-        />
-      )}
+      {/* Desktop unlabelled 56px icon rail */}
       <aside
-        className={cn(
-          'fixed inset-y-0 left-0 z-50 flex w-60 flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-transform duration-200 lg:static lg:translate-x-0',
-          isOpenMobile ? 'translate-x-0' : '-translate-x-full'
-        )}
+        className="hidden lg:flex lg:w-[56px] lg:shrink-0 lg:flex-col lg:items-center lg:border-r lg:border-[var(--border)] lg:bg-[var(--ground)] lg:py-3"
+        aria-label="Navegación principal"
       >
-        <div className="flex h-14 items-center justify-between border-b border-[var(--border-subtle)] px-4">
+        <button
+          type="button"
+          onClick={() => onNavigate('dashboard')}
+          className="flex h-9 w-9 items-center justify-center rounded-[6px] text-[var(--text)] hover:bg-[var(--raised)] cursor-pointer"
+          aria-label="ErgoVision AI — Ir al Dashboard"
+          title="ErgoVision AI"
+        >
           <Logo />
-          <button
-            type="button"
-            onClick={onCloseMobile}
-            className="rounded-md p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-surface-elevated)] lg:hidden"
-            aria-label="Cerrar menú"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
+        </button>
 
-        <nav className="flex-1 space-y-1 p-3" aria-label="Navegación principal">
+        <div className="my-3 h-px w-5 bg-[var(--border)]" />
+
+        <nav className="flex flex-1 flex-col items-center gap-1.5 w-full">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon
             const isActive = activeSection === item.id
@@ -71,24 +80,28 @@ export function Sidebar({
               <button
                 key={item.id}
                 type="button"
-                onClick={() => {
-                  onNavigate(item.id)
-                  onCloseMobile()
-                }}
+                onClick={() => onNavigate(item.id)}
+                title={item.label}
+                aria-label={item.label}
+                aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors cursor-pointer',
+                  'relative flex h-[40px] w-full items-center justify-center transition-colors cursor-pointer',
                   isActive
-                    ? 'bg-[#6366F1]/15 text-[#818CF8] border border-[#6366F1]/25'
-                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--text-primary)] border border-transparent'
+                    ? 'text-[var(--text)]'
+                    : 'text-[var(--muted)] hover:text-[var(--text)]'
                 )}
               >
-                <span className="flex items-center gap-2.5">
-                  <Icon className="h-4 w-4" />
-                  <span>{item.label}</span>
-                </span>
+                {/* 1px accent line on rail edge */}
+                {isActive && (
+                  <span
+                    className="absolute left-0 top-2.5 bottom-2.5 w-[2px] bg-[var(--accent)]"
+                    aria-hidden="true"
+                  />
+                )}
+                <Icon className="h-[18px] w-[18px]" strokeWidth={1.6} />
                 {item.id === 'analysis' && isCameraActive && (
                   <span
-                    className="h-2 w-2 rounded-full bg-[#10B981] animate-pulse"
+                    className="absolute right-2.5 top-2.5 h-1.5 w-1.5 rounded-full bg-[var(--positive)]"
                     title="Cámara activa"
                   />
                 )}
@@ -97,18 +110,64 @@ export function Sidebar({
           })}
         </nav>
 
-        <div className="border-t border-[var(--border-subtle)] p-3">
-          <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)]/60 p-3">
-            <div className="flex items-center gap-2 text-xs font-medium text-[var(--text-primary)]">
-              <ShieldCheck className="h-4 w-4 text-[#22D3EE]" />
-              <span>Privacidad local</span>
-            </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">
-              El video se procesa en tu navegador. Ninguna imagen sale de tu equipo.
-            </p>
-          </div>
+        <div className="my-3 h-px w-5 bg-[var(--border)]" />
+
+        <div className="flex flex-col items-center gap-2">
+          <span
+            title="Procesamiento 100% local en el navegador"
+            aria-label="Privacidad local"
+            className="flex h-8 w-8 items-center justify-center text-[var(--muted)]"
+          >
+            <ShieldCheck className="h-4 w-4" strokeWidth={1.6} />
+          </span>
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={
+              theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'
+            }
+            title={theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}
+            className="flex h-8 w-8 items-center justify-center rounded-[6px] text-[var(--muted)] hover:bg-[var(--raised)] hover:text-[var(--text)] cursor-pointer"
+          >
+            {theme === 'dark' ? (
+              <Sun className="h-4 w-4" strokeWidth={1.6} />
+            ) : (
+              <Moon className="h-4 w-4" strokeWidth={1.6} />
+            )}
+          </button>
         </div>
       </aside>
+
+      {/* Phone bottom navigation bar */}
+      <nav
+        className="fixed inset-x-0 bottom-0 z-40 flex h-14 items-center justify-around border-t border-[var(--border)] bg-[var(--surface)] lg:hidden"
+        aria-label="Navegación móvil"
+      >
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon
+          const isActive = activeSection === item.id
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onNavigate(item.id)}
+              className={cn(
+                'relative flex h-full flex-1 flex-col items-center justify-center gap-0.5 text-[11px] cursor-pointer',
+                isActive ? 'text-[var(--text)] font-medium' : 'text-[var(--muted)]'
+              )}
+            >
+              {isActive && (
+                <span
+                  className="absolute top-0 left-4 right-4 h-[1px] bg-[var(--accent)]"
+                  aria-hidden="true"
+                />
+              )}
+              <Icon className="h-4 w-4" strokeWidth={1.6} />
+              <span>{item.shortLabel}</span>
+            </button>
+          )
+        })}
+      </nav>
     </>
   )
 }

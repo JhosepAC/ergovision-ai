@@ -3,28 +3,28 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/70 disabled:pointer-events-none disabled:opacity-50 cursor-pointer',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-[13px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:pointer-events-none disabled:opacity-45 cursor-pointer',
   {
     variants: {
       variant: {
         default:
-          'bg-[#6366F1] text-white hover:bg-[#5558E6] shadow-sm shadow-indigo-500/20',
+          'bg-[var(--primary-bg)] text-[var(--primary-ink)] hover:opacity-90',
         secondary:
-          'bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] border border-[var(--border-subtle)] hover:bg-indigo-500/10',
+          'bg-[var(--raised)] text-[var(--text)] border border-[var(--control)] hover:bg-[var(--border)]',
         outline:
-          'border border-[var(--border-subtle)] bg-transparent text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)]',
+          'border border-[var(--control)] bg-transparent text-[var(--text)] hover:bg-[var(--raised)]',
         ghost:
-          'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)]',
+          'text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--raised)]',
         danger:
-          'bg-[#EF4444]/15 text-[#EF4444] border border-[#EF4444]/30 hover:bg-[#EF4444]/25',
+          'bg-[var(--pill-negative-bg)] text-[var(--pill-negative-ink)] border border-[var(--negative)]/30 hover:opacity-90',
         success:
-          'bg-[#10B981]/15 text-[#10B981] border border-[#10B981]/30 hover:bg-[#10B981]/25',
+          'bg-[var(--pill-positive-bg)] text-[var(--pill-positive-ink)] border border-[var(--positive)]/30 hover:opacity-90',
       },
       size: {
-        default: 'h-9 px-4 py-2',
-        sm: 'h-8 rounded-md px-3 text-xs',
-        lg: 'h-11 rounded-lg px-6 text-sm',
-        icon: 'h-9 w-9',
+        default: 'h-[34px] px-4',
+        sm: 'h-[30px] px-3 text-xs',
+        lg: 'h-[36px] px-5',
+        icon: 'h-[34px] w-[34px]',
       },
     },
     defaultVariants: {

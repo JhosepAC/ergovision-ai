@@ -1,4 +1,4 @@
-import { CheckCircle2, Clock, AlertTriangle, ShieldCheck, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import type { SessionSummary } from '@/types/posture'
@@ -19,74 +19,58 @@ export function SessionSummaryModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="session-summary-title"
     >
-      <div className="w-full max-w-lg rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xl">
+      <div className="w-full max-w-lg rounded-[6px] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-xl">
         <div className="flex items-start justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#10B981]/15 text-[#10B981]">
-              <CheckCircle2 className="h-5 w-5" />
-            </div>
-            <div>
-              <h2
-                id="session-summary-title"
-                className="text-base font-semibold text-[var(--text-primary)]"
-              >
-                Resumen de sesión finalizado
-              </h2>
-              <p className="text-xs text-[var(--text-secondary)]">
-                Estadísticas guardadas localmente en tu navegador
-              </p>
-            </div>
+          <div>
+            <h2
+              id="session-summary-title"
+              className="text-[16px] font-semibold text-[var(--text)]"
+            >
+              Resumen de sesión
+            </h2>
+            <p className="mt-0.5 text-xs text-[var(--muted)]">
+              Estadísticas guardadas localmente en LocalStorage
+            </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-surface-elevated)]"
+            className="rounded-[6px] p-1 text-[var(--muted)] hover:bg-[var(--raised)] hover:text-[var(--text)] cursor-pointer"
             aria-label="Cerrar resumen"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="mt-5 grid grid-cols-2 gap-3">
-          <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)]/60 p-3">
-            <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
-              <Clock className="h-3.5 w-3.5 text-[#22D3EE]" />
-              Duración
-            </div>
-            <p className="mt-1 text-lg font-semibold tabular-nums text-[var(--text-primary)]">
+        <div className="mt-5 grid grid-cols-2 divide-y divide-x divide-[var(--border)] rounded-[6px] border border-[var(--border)]">
+          <div className="p-4">
+            <p className="text-xs text-[var(--muted)]">Duración</p>
+            <p className="mt-1 font-mono-num text-[20px] font-medium text-[var(--text)]">
               {formatDuration(summary.durationSeconds)}
             </p>
           </div>
 
-          <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)]/60 p-3">
-            <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#10B981]" />
-              Tiempo estable
-            </div>
-            <p className="mt-1 text-lg font-semibold tabular-nums text-[var(--text-primary)]">
+          <div className="p-4">
+            <p className="text-xs text-[var(--muted)]">Tiempo estable</p>
+            <p className="mt-1 font-mono-num text-[20px] font-medium text-[var(--text)]">
               {summary.goodPercentage}%
             </p>
           </div>
 
-          <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)]/60 p-3">
-            <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
-              <AlertTriangle className="h-3.5 w-3.5 text-[#F59E0B]" />
-              Advertencias
-            </div>
-            <p className="mt-1 text-lg font-semibold tabular-nums text-[var(--text-primary)]">
+          <div className="p-4">
+            <p className="text-xs text-[var(--muted)]">Advertencias</p>
+            <p className="mt-1 font-mono-num text-[20px] font-medium text-[var(--text)]">
               {summary.warningCount}
             </p>
           </div>
 
-          <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)]/60 p-3">
-            <div className="text-xs text-[var(--text-secondary)]">
-              Estado predominante
-            </div>
+          <div className="p-4">
+            <p className="text-xs text-[var(--muted)]">Estado predominante</p>
             <div className="mt-1.5">
               <Badge variant={predominantMeta.badgeVariant}>
                 {predominantMeta.label}
@@ -97,15 +81,12 @@ export function SessionSummaryModal({
 
         {summary.topRecommendations.length > 0 && (
           <div className="mt-4">
-            <h3 className="text-xs font-medium text-[var(--text-secondary)]">
+            <h3 className="text-xs font-medium text-[var(--muted)]">
               Recomendaciones principales
             </h3>
-            <ul className="mt-2 space-y-1.5">
+            <ul className="mt-2 divide-y divide-[var(--rule)] rounded-[6px] border border-[var(--border)]">
               {summary.topRecommendations.map((msg) => (
-                <li
-                  key={msg}
-                  className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)]/40 px-3 py-2 text-xs text-[var(--text-primary)]"
-                >
+                <li key={msg} className="px-3.5 py-2.5 text-xs text-[var(--text)]">
                   {msg}
                 </li>
               ))}

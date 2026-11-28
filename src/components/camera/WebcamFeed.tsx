@@ -24,12 +24,12 @@ export function WebcamFeed({
   const isStreaming = cameraStatus === 'active' || cameraStatus === 'paused'
 
   return (
-    <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[#060913]">
+    <div className="relative aspect-video w-full overflow-hidden rounded-[6px] border border-[var(--border)] bg-[#0c0c0e]">
       <video
         ref={videoRef}
         playsInline
         muted
-        className={`h-full w-full -scale-x-100 object-cover transition-opacity duration-200 ${
+        className={`h-full w-full -scale-x-100 object-cover ${
           isStreaming ? 'opacity-100' : 'opacity-0'
         }`}
       />
@@ -42,46 +42,36 @@ export function WebcamFeed({
         }`}
       />
 
-      {/* Precision corner reticles */}
-      {isStreaming && (
-        <div className="pointer-events-none absolute inset-3">
-          <span className="absolute top-0 left-0 h-4 w-4 border-t-2 border-l-2 border-[#22D3EE]/50 rounded-tl-xs" />
-          <span className="absolute top-0 right-0 h-4 w-4 border-t-2 border-r-2 border-[#22D3EE]/50 rounded-tr-xs" />
-          <span className="absolute bottom-0 left-0 h-4 w-4 border-b-2 border-l-2 border-[#22D3EE]/50 rounded-bl-xs" />
-          <span className="absolute bottom-0 right-0 h-4 w-4 border-b-2 border-r-2 border-[#22D3EE]/50 rounded-br-xs" />
-        </div>
-      )}
-
-      {/* Top-left camera active indicator */}
+      {/* Top-left opaque status bar */}
       {isStreaming && (
         <div className="absolute top-3 left-3 flex items-center gap-2">
           <Badge variant={cameraStatus === 'active' ? 'success' : 'warning'}>
             <span
-              className={`h-1.5 w-1.5 rounded-full ${
-                cameraStatus === 'active'
-                  ? 'bg-[#10B981] animate-pulse'
-                  : 'bg-[#F59E0B]'
-              }`}
+              className="h-1.5 w-1.5 rounded-full"
+              style={{
+                backgroundColor:
+                  cameraStatus === 'active' ? '#5fc39c' : '#d9a441',
+              }}
             />
             {cameraStatus === 'active' ? 'Cámara activa' : 'En pausa'}
           </Badge>
           {cameraStatus === 'active' && (
             <Badge variant={detectionReady ? 'secondary' : 'muted'}>
-              {detectionReady ? 'IA conectada' : 'Cargando modelo...'}
+              {detectionReady ? 'PoseLandmarker listo' : 'Cargando modelo'}
             </Badge>
           )}
         </div>
       )}
 
-      {/* Paused overlay */}
+      {/* Paused overlay (opaque scrim, no blur) */}
       {cameraStatus === 'paused' && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 backdrop-blur-xs">
-          <PauseCircle className="h-10 w-10 text-[#F59E0B]" />
-          <p className="mt-2 text-sm font-medium text-white">
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#131217]/85">
+          <PauseCircle className="h-8 w-8 text-[var(--warning)]" strokeWidth={1.6} />
+          <p className="mt-2 text-[14px] font-medium text-white">
             Análisis en pausa
           </p>
-          <p className="text-xs text-slate-300">
-            Pulsa reanudar para continuar evaluando tu postura
+          <p className="mt-0.5 text-xs text-[#8a8c92]">
+            Pulsa reanudar para continuar evaluando tu postura.
           </p>
         </div>
       )}
@@ -91,41 +81,70 @@ export function WebcamFeed({
         <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
           {cameraStatus === 'error' ? (
             <>
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#EF4444]/15 text-[#EF4444]">
-                <AlertCircle className="h-6 w-6" />
-              </div>
-              <p className="mt-3 text-sm font-medium text-white">
+              <AlertCircle className="h-7 w-7 text-[var(--negative)]" strokeWidth={1.6} />
+              <p className="mt-3 text-[14px] font-medium text-white">
                 No se pudo acceder a la cámara
               </p>
-              <p className="mt-1 max-w-md text-xs text-slate-300">{error}</p>
+              <p className="mt-1 max-w-md text-xs text-[#8a8c92]">{error}</p>
               <Button onClick={onStartCamera} className="mt-4" size="sm">
-                <Camera className="h-4 w-4" />
+                <Camera className="h-3.5 w-3.5" />
                 Reintentar acceso
               </Button>
             </>
           ) : (
             <>
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#6366F1]/15 text-[#818CF8]">
-                <CameraOff className="h-6 w-6" />
-              </div>
-              <p className="mt-3 text-sm font-medium text-white">
+              <CameraOff className="h-10 w-10 text-[#8a8c92]" strokeWidth={1.6} />
+              <p className="mt-3 text-[14px] font-medium text-white">
                 {cameraStatus === 'requesting'
-                  ? 'Solicitando permiso de cámara...'
+                  ? 'Solicitando permiso de cámara'
                   : 'Cámara desactivada'}
               </p>
-              <p className="mt-1 max-w-md text-xs text-slate-400">
-                Tu privacidad es lo primero: no solicitamos acceso hasta que pulses iniciar y todo el procesamiento ocurre en tu navegador.
+              <p className="mt-1 max-w-md text-xs text-[#8a8c92]">
+                El análisis se ejecuta localmente en tu navegador. No solicitamos acceso hasta que pulses activar.
               </p>
               <Button
                 onClick={onStartCamera}
                 disabled={cameraStatus === 'requesting'}
                 className="mt-4"
               >
-                <Camera className="h-4 w-4" />
+                <Camera className="h-3.5 w-3.5" />
                 {cameraStatus === 'requesting'
                   ? 'Conectando...'
                   : 'Activar cámara'}
               </Button>
+              {cameraStatus !== 'requesting' && (
+                <div className="mt-4 flex items-center gap-4">
+                  {[
+                    'Sin grabación',
+                    'Sin envío de datos',
+                    'Sin almacenamiento de video',
+                  ].map((label) => (
+                    <span
+                      key={label}
+                      className="flex items-center gap-1 text-[10px] text-[var(--muted)]"
+                    >
+                      <svg
+                        width="12"
+                        height="12"
+                        viewBox="0 0 12 12"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                        aria-hidden="true"
+                      >
+                        <circle cx="6" cy="6" r="5.25" stroke="currentColor" strokeWidth="1.25" />
+                        <path
+                          d="M3.5 6l1.75 1.75 3.25-3.25"
+                          stroke="currentColor"
+                          strokeWidth="1.25"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                      {label}
+                    </span>
+                  ))}
+                </div>
+              )}
             </>
           )}
         </div>

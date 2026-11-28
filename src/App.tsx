@@ -25,7 +25,6 @@ import {
 
 export function App() {
   const [activeSection, setActiveSection] = useState<NavSection>('dashboard')
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings())
   const [sessions, setSessions] = useState<SessionSummary[]>(() => loadSessions())
   const [completedSummary, setCompletedSummary] =
@@ -37,7 +36,6 @@ export function App() {
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
 
-  // Sync theme class on document root
   useEffect(() => {
     document.documentElement.classList.toggle('dark', settings.theme === 'dark')
   }, [settings.theme])
@@ -112,18 +110,21 @@ export function App() {
     camera.status === 'active' || camera.status === 'paused'
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-[var(--bg-app)] text-[var(--text-primary)]">
+    <div className="flex h-screen w-full overflow-hidden bg-[var(--ground)] text-[var(--text)]">
       <Sidebar
         activeSection={activeSection}
         onNavigate={setActiveSection}
-        isOpenMobile={isMobileMenuOpen}
-        onCloseMobile={() => setIsMobileMenuOpen(false)}
         isCameraActive={isCameraActive}
+        theme={settings.theme}
+        onToggleTheme={() =>
+          updateSettings({
+            theme: settings.theme === 'dark' ? 'light' : 'dark',
+          })
+        }
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <Header
-          activeSection={activeSection}
           cameraStatus={camera.status}
           theme={settings.theme}
           onToggleTheme={() =>
@@ -131,19 +132,17 @@ export function App() {
               theme: settings.theme === 'dark' ? 'light' : 'dark',
             })
           }
-          onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
-          onGoToAnalysis={() => setActiveSection('analysis')}
         />
 
-        <main className="flex-1 overflow-y-auto p-4 lg:p-6">
-          <div className="mx-auto max-w-7xl space-y-4">
+        <main className="flex-1 overflow-y-auto px-4 py-6 pb-20 lg:px-8 lg:pb-8">
+          <div className="mx-auto max-w-[1280px] space-y-6">
             {reminderBanner && (
-              <div className="flex items-center justify-between gap-3 rounded-lg border border-[#22D3EE]/30 bg-[#22D3EE]/10 px-4 py-2.5 text-xs text-[var(--text-primary)]">
+              <div className="flex items-center justify-between gap-3 rounded-[6px] border border-[var(--accent)]/40 bg-[var(--surface)] px-4 py-2.5 text-xs text-[var(--text)]">
                 <span>{reminderBanner}</span>
                 <button
                   type="button"
                   onClick={() => setDismissedMilestone(currentMilestone)}
-                  className="font-medium text-[#22D3EE] hover:underline cursor-pointer"
+                  className="font-medium text-[var(--accent)] hover:underline cursor-pointer"
                 >
                   Entendido
                 </button>
@@ -163,6 +162,7 @@ export function App() {
                 recommendations={posture.recommendations}
                 sessions={sessions}
                 onStartAnalysis={() => setActiveSection('analysis')}
+                onViewHistory={() => setActiveSection('history')}
               />
             )}
 

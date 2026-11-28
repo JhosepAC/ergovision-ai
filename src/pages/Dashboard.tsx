@@ -1,12 +1,3 @@
-import {
-  Activity,
-  AlertTriangle,
-  Camera,
-  Clock,
-  Play,
-  ShieldCheck,
-  Sparkles,
-} from 'lucide-react'
 import { MonitoringTimeChart } from '@/components/charts/MonitoringTimeChart'
 import { PostureDistributionChart } from '@/components/charts/PostureDistributionChart'
 import { PostureEvolutionChart } from '@/components/charts/PostureEvolutionChart'
@@ -26,7 +17,7 @@ import type {
   SessionSummary,
   SessionTimelinePoint,
 } from '@/types/posture'
-import { formatDuration, getGreeting, POSTURE_STATUS_META } from '@/utils/format'
+import { formatDuration, POSTURE_STATUS_META } from '@/utils/format'
 
 interface DashboardProps {
   cameraStatus: CameraStatus
@@ -40,6 +31,7 @@ interface DashboardProps {
   recommendations: Recommendation[]
   sessions: SessionSummary[]
   onStartAnalysis: () => void
+  onViewHistory: () => void
 }
 
 export function Dashboard({
@@ -54,6 +46,7 @@ export function Dashboard({
   recommendations,
   sessions,
   onStartAnalysis,
+  onViewHistory,
 }: DashboardProps) {
   const latestSession = sessions[0]
   const hasLiveData = monitoringSeconds > 0
@@ -78,232 +71,254 @@ export function Dashboard({
 
   const totalClassified = displayGood + displayWarning + displayPoor
   const goodPercentage =
-    totalClassified > 0 ? Math.round((displayGood / totalClassified) * 100) : 0
+    totalClassified > 0 ? Math.round((displayGood / totalClassified) * 100) : null
 
   const postureMeta = POSTURE_STATUS_META[currentPosture]
   const isCameraOn = cameraStatus === 'active' || cameraStatus === 'paused'
 
+  const findingText = hasLiveData
+    ? `Sesión activa · ${formatDuration(monitoringSeconds)} de monitoreo local.`
+    : latestSession
+      ? `Última sesión: ${latestSession.goodPercentage}% en postura adecuada durante ${formatDuration(latestSession.durationSeconds)}.`
+      : 'Sin sesiones activas. Inicia el análisis para calibrar tu postura base.'
+
   return (
     <div className="space-y-6">
-      {/* Greeting & primary action */}
-      <div className="flex flex-col justify-between gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:flex-row sm:items-center">
+      {/* Title row */}
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
-            {getGreeting()}, listo para cuidar tu postura
-          </h2>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            {hasLiveData
-              ? 'Sesión en curso. Tu análisis postural se ejecuta localmente en tiempo real.'
-              : latestSession
-                ? 'Mostrando métricas de tu última sesión registrada. Inicia un nuevo análisis cuando quieras.'
-                : 'Activa tu cámara para calibrar tu postura base y comenzar el monitoreo ergonómico.'}
-          </p>
+          <h1 className="text-[26px] font-semibold tracking-[-0.02em] text-[var(--text)] leading-tight">
+            Dashboard
+          </h1>
+          <p className="mt-1 text-[14px] text-[var(--muted)]">{findingText}</p>
         </div>
-        <Button size="lg" onClick={onStartAnalysis} className="shrink-0">
-          <Play className="h-4 w-4" />
-          {isCameraOn ? 'Ir al análisis en vivo' : 'Iniciar análisis'}
+        <Button onClick={onStartAnalysis} className="shrink-0">
+          {isCameraOn ? 'Ver análisis en vivo' : 'Iniciar análisis'}
         </Button>
       </div>
 
-      {/* KPI cards */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <Card>
-          <CardHeader className="flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-medium text-[var(--text-secondary)]">
-              Estado de cámara
-            </CardTitle>
-            <Camera className="h-4 w-4 text-[#22D3EE]" />
-          </CardHeader>
-          <CardContent>
-            <div className="flex items-center gap-2">
-              <Badge
-                variant={
-                  cameraStatus === 'active'
-                    ? 'success'
-                    : cameraStatus === 'paused'
-                      ? 'warning'
-                      : cameraStatus === 'error'
-                        ? 'danger'
-                        : 'muted'
-                }
-              >
-                {cameraStatus === 'active'
-                  ? 'Activa'
-                  : cameraStatus === 'paused'
-                    ? 'Pausada'
-                    : cameraStatus === 'error'
-                      ? 'Error'
-                      : 'Inactiva'}
-              </Badge>
-            </div>
-            <p className="mt-2 text-xs text-[var(--text-secondary)]">
-              {isCameraOn ? 'Procesamiento local activo' : 'Esperando inicio manual'}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-medium text-[var(--text-secondary)]">
-              Estado postural
-            </CardTitle>
-            <Activity className="h-4 w-4 text-[#6366F1]" />
-          </CardHeader>
-          <CardContent>
-            <Badge variant={postureMeta.badgeVariant}>{postureMeta.label}</Badge>
-            <p className="mt-2 text-xs text-[var(--text-secondary)]">
-              {currentPosture === 'UNKNOWN'
-                ? 'Inicia el análisis para detectar'
-                : 'Clasificación en tiempo real'}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-medium text-[var(--text-secondary)]">
-              Tiempo de monitoreo
-            </CardTitle>
-            <Clock className="h-4 w-4 text-[#22D3EE]" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-semibold tabular-nums text-[var(--text-primary)]">
-              {formatDuration(displaySeconds)}
-            </div>
-            <p className="mt-1 text-xs text-[var(--text-secondary)]">
-              {hasLiveData ? 'Sesión actual' : 'Última sesión'}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-medium text-[var(--text-secondary)]">
-              Postura adecuada
-            </CardTitle>
-            <ShieldCheck className="h-4 w-4 text-[#10B981]" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-semibold tabular-nums text-[var(--text-primary)]">
-              {totalClassified > 0 ? `${goodPercentage}%` : '—'}
-            </div>
-            <p className="mt-1 text-xs text-[var(--text-secondary)]">
-              Tiempo dentro del rango neutral
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-medium text-[var(--text-secondary)]">
-              Advertencias
-            </CardTitle>
-            <AlertTriangle className="h-4 w-4 text-[#F59E0B]" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-semibold tabular-nums text-[var(--text-primary)]">
-              {displayWarningsCount}
-            </div>
-            <p className="mt-1 text-xs text-[var(--text-secondary)]">
-              Desviaciones detectadas
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Main charts */}
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Evolución postural de la sesión</CardTitle>
-            <CardDescription>
-              Índice de estabilidad ergonómica (0–100) a lo largo del tiempo
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <PostureEvolutionChart data={displayTimeline} />
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Distribución postural</CardTitle>
-            <CardDescription>
-              Proporción de tiempo por estado detectado
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <PostureDistributionChart
-              goodSeconds={displayGood}
-              warningSeconds={displayWarning}
-              poorSeconds={displayPoor}
-            />
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Monitoring time + latest recommendations */}
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Tiempo de monitoreo reciente</CardTitle>
-            <CardDescription>
-              Duración en minutos de tus últimas sesiones guardadas localmente
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <MonitoringTimeChart sessions={sessions} />
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex-row items-center justify-between">
-            <div>
-              <CardTitle>Últimas recomendaciones</CardTitle>
-              <CardDescription>
-                Sugerencias ergonómicas no médicas
-              </CardDescription>
-            </div>
-            <Sparkles className="h-4 w-4 text-[#6366F1]" />
-          </CardHeader>
-          <CardContent>
-            {recommendations.length === 0 ? (
-              <div className="flex h-44 flex-col items-center justify-center rounded-lg border border-dashed border-[var(--border-subtle)] px-4 text-center">
-                <p className="text-sm font-medium text-[var(--text-primary)]">
-                  Sin recomendaciones recientes
+      {/* 1fr + 384px rail */}
+      <div className="grid gap-6 xl:grid-cols-[1fr_384px] xl:items-start">
+        <div className="space-y-6 min-w-0">
+          {/* Unified divided KPI strip */}
+          <Card className="p-0 overflow-hidden">
+            <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border)]">
+              <div className="p-5">
+                <p className="text-xs text-[var(--muted)]">Postura adecuada</p>
+                <p className="mt-1.5 font-mono-num text-[30px] font-semibold leading-none text-[var(--text)]">
+                  {goodPercentage !== null ? `${goodPercentage}%` : '—'}
                 </p>
-                <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                  Las recomendaciones aparecerán aquí cuando inicies el monitoreo.
+                {goodPercentage !== null && (
+                  <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-[var(--raised)]">
+                    <div
+                      className="h-full rounded-full"
+                      style={{ width: `${goodPercentage}%`, backgroundColor: 'var(--accent)' }}
+                    />
+                  </div>
+                )}
+                <p className="mt-2 text-xs text-[var(--muted)]">
+                  {hasLiveData ? 'Sesión actual' : 'Última sesión'}
                 </p>
               </div>
-            ) : (
-              <ul className="space-y-2.5">
-                {recommendations.slice(0, 4).map((rec) => {
-                  const meta = POSTURE_STATUS_META[rec.status]
-                  return (
-                    <li
-                      key={rec.id}
-                      className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)]/50 p-3"
+
+              <div className="p-5">
+                <p className="text-xs text-[var(--muted)]">Tiempo monitoreado</p>
+                <p className="mt-1.5 font-mono-num text-[22px] font-medium leading-none text-[var(--text)]">
+                  {formatDuration(displaySeconds)}
+                </p>
+                <p className="mt-2 text-xs text-[var(--muted)]">mm:ss</p>
+              </div>
+
+              <div className="p-5">
+                <p className="text-xs text-[var(--muted)]">Advertencias</p>
+                <p className="mt-1.5 font-mono-num text-[22px] font-medium leading-none text-[var(--text)]">
+                  {displayWarningsCount}
+                </p>
+                <p className="mt-2 text-xs text-[var(--muted)]">
+                  Desviaciones
+                </p>
+              </div>
+
+              <div className="p-5">
+                <p className="text-xs text-[var(--muted)]">Estado actual</p>
+                <div className="mt-2">
+                  <Badge variant={postureMeta.badgeVariant}>
+                    {postureMeta.label}
+                  </Badge>
+                </div>
+                <p className="mt-2 text-xs text-[var(--muted)]">
+                  {cameraStatus === 'active'
+                    ? 'Cámara activa'
+                    : cameraStatus === 'paused'
+                      ? 'En pausa'
+                      : 'Cámara inactiva'}
+                </p>
+                <p className="mt-1 text-[11px] font-medium text-[var(--text)]">
+                  {postureMeta.label}
+                </p>
+              </div>
+            </div>
+          </Card>
+
+          {/* Main chart: largest block on screen */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Evolución postural</CardTitle>
+              <CardDescription>
+                Índice de estabilidad ergonómica (0–100) durante la sesión
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <PostureEvolutionChart data={displayTimeline} />
+            </CardContent>
+          </Card>
+
+          {/* Balanced second row */}
+          <div className="grid gap-6 md:grid-cols-2">
+            <Card>
+              <CardHeader>
+                <CardTitle>Distribución por estado</CardTitle>
+                <CardDescription>
+                  Tiempo acumulado por clasificación
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <PostureDistributionChart
+                  goodSeconds={displayGood}
+                  warningSeconds={displayWarning}
+                  poorSeconds={displayPoor}
+                />
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Duración de sesiones</CardTitle>
+                <CardDescription>
+                  Últimas sesiones guardadas (minutos)
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <MonitoringTimeChart sessions={sessions} />
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+
+        {/* Right rail: Recent sessions + latest recommendations */}
+        <div className="space-y-6">
+          <div>
+            <div className="mb-2 flex items-center justify-between">
+              <h2 className="text-[16px] font-semibold text-[var(--text)]">
+                Sesiones recientes
+              </h2>
+              {sessions.length > 0 && (
+                <button
+                  type="button"
+                  onClick={onViewHistory}
+                  className="text-xs font-medium text-[var(--accent)] hover:underline cursor-pointer"
+                >
+                  Ver todas ({sessions.length})
+                </button>
+              )}
+            </div>
+            <Card className="p-0 overflow-hidden">
+              {sessions.length === 0 ? (
+                <div className="divide-y divide-[var(--rule)]">
+                  {[0, 1, 2].map((i) => (
+                    <div
+                      key={i}
+                      className="flex h-[45px] items-center justify-between px-4"
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <Badge variant={meta.badgeVariant}>{meta.label}</Badge>
-                        <span className="text-[11px] tabular-nums text-[var(--text-secondary)]">
-                          {new Date(rec.timestamp).toLocaleTimeString('es-ES', {
+                      <div
+                        className="h-2.5 rounded-full bg-[var(--raised)]"
+                        style={{ width: `${[88, 72, 96][i]}px`, opacity: 1 - i * 0.2 }}
+                      />
+                      <div
+                        className="h-2.5 rounded-full bg-[var(--raised)]"
+                        style={{ width: `${[52, 60, 44][i]}px`, opacity: 1 - i * 0.2 }}
+                      />
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="divide-y divide-[var(--rule)]">
+                  {sessions.slice(0, 4).map((s) => (
+                    <div
+                      key={s.id}
+                      className="flex h-[45px] items-center justify-between px-4 text-xs"
+                    >
+                      <span className="text-[var(--text)]">
+                        {new Date(s.startedAt).toLocaleDateString('es-ES', {
+                          day: '2-digit',
+                          month: 'short',
+                        })}{' '}
+                        <span className="text-[var(--muted)]">
+                          {new Date(s.startedAt).toLocaleTimeString('es-ES', {
                             hour: '2-digit',
                             minute: '2-digit',
                           })}
                         </span>
+                      </span>
+                      <span className="font-mono-num text-[var(--text)]">
+                        {s.goodPercentage}%{' '}
+                        <span className="text-[var(--muted)]">
+                          · {formatDuration(s.durationSeconds)}
+                        </span>
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </Card>
+          </div>
+
+          <div>
+            <h2 className="mb-2 text-[16px] font-semibold text-[var(--text)]">
+              Últimas recomendaciones
+            </h2>
+            <Card className="p-0 overflow-hidden">
+              {recommendations.length === 0 ? (
+                <div className="p-5 space-y-3">
+                  <p className="text-xs font-medium text-[var(--text)]">Buenas prácticas ergonómicas</p>
+                  <ul className="space-y-2 text-xs text-[var(--muted)]">
+                    <li>· Mantén los codos a 90° y los hombros relajados al escribir.</li>
+                    <li>· Coloca la parte superior del monitor a la altura de los ojos.</li>
+                    <li>· Haz una pausa activa de 1 minuto cada 30 minutos de trabajo.</li>
+                  </ul>
+                </div>
+              ) : (
+                <div className="divide-y divide-[var(--rule)]">
+                  {recommendations.slice(0, 4).map((rec) => {
+                    const meta = POSTURE_STATUS_META[rec.status]
+                    return (
+                      <div key={rec.id} className="p-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="flex items-center gap-2 text-xs font-medium text-[var(--text)]">
+                            <span
+                              className="h-2 w-2 rounded-full"
+                              style={{ backgroundColor: meta.color }}
+                            />
+                            {rec.title}
+                          </span>
+                          <span className="font-mono-num text-[11px] text-[var(--muted)]">
+                            {new Date(rec.timestamp).toLocaleTimeString('es-ES', {
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })}
+                          </span>
+                        </div>
+                        <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted)]">
+                          {rec.message}
+                        </p>
                       </div>
-                      <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-primary)]">
-                        {rec.message}
-                      </p>
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
-          </CardContent>
-        </Card>
+                    )
+                  })}
+                </div>
+              )}
+            </Card>
+          </div>
+        </div>
       </div>
     </div>
   )

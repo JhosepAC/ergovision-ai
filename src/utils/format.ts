@@ -12,13 +12,6 @@ export function formatDuration(totalSeconds: number): string {
   return `${pad(minutes)}:${pad(remSeconds)}`
 }
 
-export function getGreeting(): string {
-  const hour = new Date().getHours()
-  if (hour < 12) return 'Buenos días'
-  if (hour < 19) return 'Buenas tardes'
-  return 'Buenas noches'
-}
-
 export const POSTURE_STATUS_META: Record<
   PostureStatus,
   {
@@ -27,8 +20,8 @@ export const POSTURE_STATUS_META: Record<
     color: string
   }
 > = {
-  GOOD: { label: 'Adecuada', badgeVariant: 'success', color: '#10B981' },
-  WARNING: { label: 'Moderada', badgeVariant: 'warning', color: '#F59E0B' },
-  POOR: { label: 'Deficiente', badgeVariant: 'danger', color: '#EF4444' },
-  UNKNOWN: { label: 'Sin detección', badgeVariant: 'muted', color: '#9CA3AF' },
+  GOOD: { label: 'Adecuada', badgeVariant: 'success', color: '#44a282' },
+  WARNING: { label: 'Moderada', badgeVariant: 'warning', color: '#d9a441' },
+  POOR: { label: 'Deficiente', badgeVariant: 'danger', color: '#e5566f' },
+  UNKNOWN: { label: 'Sin detección', badgeVariant: 'muted', color: '#8a8c92' },
 }

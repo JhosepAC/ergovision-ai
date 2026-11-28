@@ -1,7 +1,7 @@
 import {
-  Area,
-  AreaChart,
   CartesianGrid,
+  Line,
+  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -16,63 +16,87 @@ interface PostureEvolutionChartProps {
 export function PostureEvolutionChart({ data }: PostureEvolutionChartProps) {
   if (data.length === 0) {
     return (
-      <div className="flex h-56 flex-col items-center justify-center rounded-lg border border-dashed border-[var(--border-subtle)] text-center px-4">
-        <p className="text-sm font-medium text-[var(--text-primary)]">
-          Sin datos de evolución aún
+      <div className="flex h-[218px] flex-col items-center justify-center px-4 text-center">
+        {/* Ergonomic baseline SVG illustration */}
+        <svg
+          width="220"
+          height="56"
+          viewBox="0 0 220 56"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+          className="mb-4 opacity-70"
+        >
+          {/* Baseline horizontal line */}
+          <line
+            x1="20"
+            y1="28"
+            x2="200"
+            y2="28"
+            stroke="var(--border)"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+          {/* Left reference point */}
+          <circle cx="20" cy="28" r="4" fill="var(--accent)" />
+          {/* Right reference point */}
+          <circle cx="200" cy="28" r="4" fill="var(--accent)" />
+          {/* Tick marks at quarters */}
+          <line x1="80" y1="22" x2="80" y2="34" stroke="var(--border)" strokeWidth="1" strokeLinecap="round" />
+          <line x1="140" y1="22" x2="140" y2="34" stroke="var(--border)" strokeWidth="1" strokeLinecap="round" />
+        </svg>
+        <p className="text-[13px] font-medium text-[var(--text)]">
+          Sin datos de evolución registrados
         </p>
-        <p className="mt-1 text-xs text-[var(--text-secondary)]">
-          Inicia una sesión de análisis para visualizar tu estabilidad postural minuto a minuto.
+        <p className="mt-1 text-xs text-[var(--muted)]">
+          Inicia una sesión para trazar la estabilidad postural en tiempo real.
         </p>
       </div>
     )
   }
 
   return (
-    <div className="h-56 w-full">
+    <div className="h-[218px] w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={data} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
-          <defs>
-            <linearGradient id="stabilityGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#6366F1" stopOpacity={0.35} />
-              <stop offset="95%" stopColor="#6366F1" stopOpacity={0.02} />
-            </linearGradient>
-          </defs>
+        <LineChart data={data} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
           <CartesianGrid
-            strokeDasharray="3 3"
-            stroke="rgba(148,163,184,0.12)"
+            stroke="var(--grid)"
+            strokeWidth={1}
             vertical={false}
           />
           <XAxis
             dataKey="timeLabel"
-            tick={{ fontSize: 11, fill: '#9CA3AF' }}
-            axisLine={false}
+            tick={{ fontSize: 11, fill: '#8a8c92' }}
+            axisLine={{ stroke: 'var(--grid)', strokeWidth: 1 }}
             tickLine={false}
           />
           <YAxis
             domain={[0, 100]}
-            tick={{ fontSize: 11, fill: '#9CA3AF' }}
+            ticks={[0, 25, 50, 75, 100]}
+            tick={{ fontSize: 11, fill: '#8a8c92' }}
             axisLine={false}
             tickLine={false}
           />
           <Tooltip
             contentStyle={{
-              backgroundColor: '#111827',
-              border: '1px solid rgba(255,255,255,0.1)',
-              borderRadius: '8px',
+              backgroundColor: 'var(--surface)',
+              border: '1px solid var(--border)',
+              borderRadius: '6px',
               fontSize: '12px',
-              color: '#F9FAFB',
+              color: 'var(--text)',
             }}
-            formatter={(value) => [`${value}%`, 'Estabilidad']}
+            formatter={(value) => [`${value}/100`, 'Estabilidad']}
           />
-          <Area
-            type="monotone"
+          <Line
+            type="linear"
             dataKey="stabilityScore"
-            stroke="#6366F1"
+            stroke="var(--accent)"
             strokeWidth={2}
-            fill="url(#stabilityGrad)"
+            dot={false}
+            activeDot={{ r: 4, fill: 'var(--accent)', strokeWidth: 0 }}
             isAnimationActive={false}
           />
-        </AreaChart>
+        </LineChart>
       </ResponsiveContainer>
     </div>
   )

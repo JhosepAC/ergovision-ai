@@ -27,10 +27,10 @@ const SKELETON_CONNECTIONS: Array<[number, number]> = [
 ]
 
 const STATUS_COLORS: Record<PostureStatus, string> = {
-  GOOD: '#10B981',
-  WARNING: '#F59E0B',
-  POOR: '#EF4444',
-  UNKNOWN: '#22D3EE',
+  GOOD: '#44a282',
+  WARNING: '#d9a441',
+  POOR: '#e5566f',
+  UNKNOWN: '#4a8ad6',
 }
 
 export class PoseDetectionService {
